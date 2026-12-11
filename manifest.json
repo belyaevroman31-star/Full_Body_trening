@@ -1,0 +1,27 @@
+{
+  "name": "PLATE MMA 20 — Круговые тренировки с диском",
+  "short_name": "PLATE MMA 20",
+  "description": "Ежедневные 20-минутные круговые тренировки с диском от штанги по методикам бойцов ММА, бокса и борьбы.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141619",
+  "theme_color": "#141619",
+  "lang": "ru",
+  "categories": ["fitness", "health", "sports"],
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
