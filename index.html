@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141619" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PLATE MMA 20" />
+  <link rel="manifest" id="pwaManifestLink" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icon-512.svg" />
+  <title>BELYAEV_PROJECT // PLATE MMA 20 — Круговые тренировки с диском</title>
+  <style>
+    :root {
+      --bg-primary: #141619;
+      --bg-secondary: #1d2025;
+      --bg-card: #24282f;
+      --bg-elevated: #2c313a;
+      --text-primary: #f4f6f8;
+      --text-secondary: #9aa3b0;
+      --accent-yellow: #facc15;
+      --accent-yellow-dim: rgba(250, 204, 21, 0.14);
+      --accent-orange: #fb923c;
+      --accent-green: #4ade80;
+      --accent-red: #f87171;
+      --accent-blue: #38bdf8;
+      --border-color: #323842;
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    .app-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: calc(6px + var(--safe-top));
+      z-index: 50;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.3px; color: var(--accent-yellow); text-transform: uppercase; }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 11px; color: var(--text-secondary); }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent-yellow); color: #111315; border-color: var(--accent-yellow); }
+    .btn-green { background: rgba(74, 222, 128, 0.14); border-color: var(--accent-green); color: var(--accent-green); }
+    .btn-install { background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(251, 146, 60, 0.2)); border-color: var(--accent-yellow); color: var(--accent-yellow); }
+    .btn-sm { padding: 6px 9px; font-size: 11px; min-height: 30px; }
+
+    .install-banner {
+      display: none;
+      background: linear-gradient(90deg, #24282f, #2c2718);
+      border: 1px solid var(--accent-yellow);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .install-banner.visible { display: flex; }
+    .install-banner-text { font-size: 12.5px; color: var(--text-primary); }
+    .install-banner-text strong { color: var(--accent-yellow); }
+
+    .nav-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 9px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 38px;
+    }
+    .nav-tab.active { background: var(--accent-yellow); color: #111315; border-color: var(--accent-yellow); }
+    .nav-tab.rating-tab.active { background: var(--accent-orange); color: #111315; border-color: var(--accent-orange); }
+
+    .timer-console {
+      background: linear-gradient(145deg, #1d2025, #181a1e);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .timer-status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .phase-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-yellow-dim);
+      color: var(--accent-yellow);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    .phase-badge.work { background: rgba(251, 146, 60, 0.18); color: var(--accent-orange); border-color: rgba(251, 146, 60, 0.45); }
+    .phase-badge.rest { background: rgba(74, 222, 128, 0.15); color: var(--accent-green); border-color: rgba(74, 222, 128, 0.4); }
+    .timer-exercise-name { font-size: 16px; font-weight: 800; color: var(--text-primary); }
+    .timer-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .timer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .timer-digits { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 34px; font-weight: 900; color: var(--accent-yellow); letter-spacing: 1px; line-height: 1; }
+    .timer-controls { display: flex; gap: 6px; }
+    .progress-track { grid-column: 1 / -1; height: 6px; background: #111316; border-radius: 99px; overflow: hidden; border: 1px solid var(--border-color); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-yellow), var(--accent-orange)); transition: width 0.3s linear; }
+
+    .day-banner {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .day-info h2 { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
+    .day-info p { font-size: 12.5px; color: var(--text-secondary); }
+    .rounds-box { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .rounds-label { font-size: 10.5px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.7px; }
+    .rounds-pills { display: flex; gap: 6px; }
+    .round-pill { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font-weight: 800; font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
+    .round-pill.done { background: var(--accent-green); color: #0d120f; border-color: var(--accent-green); }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .ex-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.18s ease, border-color 0.18s ease; }
+    .ex-card.active-station { border-color: var(--accent-yellow); box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.22); }
+    .ex-card-header { padding: 12px 14px 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .station-num { font-size: 10.5px; font-weight: 800; color: var(--accent-yellow); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 2px; }
+    .ex-title { font-size: 15.5px; font-weight: 800; color: var(--text-primary); }
+    .rating-pill { background: rgba(251, 146, 60, 0.15); border: 1px solid rgba(251, 146, 60, 0.4); color: var(--accent-orange); font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 8px; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; }
+    .rating-pill span { font-size: 9px; color: var(--text-secondary); font-weight: 600; }
+
+    .anim-stage { background: #121417; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); height: 185px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .anim-stage svg { width: 100%; height: 100%; max-width: 280px; }
+    .anim-badge { position: absolute; top: 7px; left: 9px; font-size: 9.5px; font-weight: 700; color: var(--text-secondary); background: rgba(20, 22, 25, 0.85); border: 1px solid var(--border-color); padding: 2px 6px; border-radius: 6px; }
+    .anim-disc-badge { position: absolute; bottom: 7px; right: 9px; font-size: 10px; font-weight: 800; color: var(--accent-yellow); background: rgba(20, 22, 25, 0.88); border: 1px solid rgba(250, 204, 21, 0.35); padding: 2px 7px; border-radius: 6px; }
+
+    .ex-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-color); }
+    .tag.muscle { color: var(--accent-orange); border-color: rgba(251, 146, 60, 0.3); }
+    .tag.sport { color: var(--accent-blue); border-color: rgba(56, 189, 248, 0.3); }
+    .tag.daily-lock { color: var(--accent-yellow); border-color: rgba(250, 204, 21, 0.4); background: rgba(250, 204, 21, 0.1); }
+
+    .metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: var(--bg-card); padding: 7px; border-radius: 9px; border: 1px solid var(--border-color); text-align: center; }
+    .metric-val { font-size: 12.5px; font-weight: 800; color: var(--text-primary); }
+    .metric-lbl { font-size: 9.5px; color: var(--text-secondary); }
+    .ex-desc { font-size: 12px; color: #d2d8e0; }
+    .fighter-note { background: rgba(250, 204, 21, 0.07); border-left: 3px solid var(--accent-yellow); padding: 7px 9px; border-radius: 0 8px 8px 0; font-size: 11px; color: var(--text-secondary); }
+    .fighter-note strong { color: var(--accent-yellow); }
+    .card-footer-actions { margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .weekend-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 24px 18px; text-align: center; max-width: 640px; margin: 16px auto; }
+    .weekend-card h2 { font-size: 20px; color: var(--accent-yellow); margin-bottom: 10px; }
+    .weekend-card p { color: var(--text-secondary); font-size: 13.5px; margin-bottom: 14px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius); max-width: 540px; width: 100%; max-height: 84vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { padding: 12px 14px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+    .modal-list { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .swap-option { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .swap-option.current { border-color: var(--accent-yellow); background: var(--accent-yellow-dim); }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; align-items: center; }
+
+    @keyframes swingUp { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(-55deg); } }
+    @keyframes twistDisc { 0%, 100% { transform: translateX(-22px) rotate(-18deg); } 50% { transform: translateX(22px) rotate(18deg); } }
+    @keyframes haloOrbit { 0% { transform: translate(-24px, -4px) scale(0.95); } 25% { transform: translate(0px, -20px) scale(1.06); } 50% { transform: translate(24px, -4px) scale(0.95); } 75% { transform: translate(0px, 8px) scale(0.88); } 100% { transform: translate(-24px, -4px) scale(0.95); } }
+    @keyframes orbitSideRaise { 0% { transform: translate(0px, 14px) scale(1); } 25% { transform: translate(-34px, -16px) scale(0.94); } 50% { transform: translate(0px, -24px) scale(1.05); } 75% { transform: translate(34px, -16px) scale(0.94); } 100% { transform: translate(0px, 14px) scale(1); } }
+    @keyframes shrugTrap { 0%, 100% { transform: translateY(4px); } 45%, 55% { transform: translateY(-13px); } }
+    @keyframes uprightRow { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-22px); } }
+    @keyframes rearDeltFly { 0%, 100% { transform: translate(0px, 16px) scaleX(0.75); } 50% { transform: translate(0px, -12px) scaleX(1.22); } }
+    @keyframes steerTurn { 0%, 100% { transform: rotate(-42deg); } 50% { transform: rotate(42deg); } }
+    @keyframes rowPull { 0%, 100% { transform: translate(16px, 14px); } 50% { transform: translate(-6px, -8px); } }
+    @keyframes pressOut { 0%, 100% { transform: translateX(-14px) scale(0.92); } 50% { transform: translateX(24px) scale(1.06); } }
+    @keyframes curlFlex { 0%, 100% { transform: rotate(35deg); } 50% { transform: rotate(-48deg); } }
+    @keyframes tricepDip { 0%, 100% { transform: translateY(-16px); } 50% { transform: translateY(14px); } }
+    @keyframes situpReach { 0%, 100% { transform: rotate(0deg) translateY(0px); } 50% { transform: rotate(-28deg) translateY(-18px); } }
+    @keyframes woodChop { 0%, 100% { transform: translate(-24px, -22px) rotate(-25deg); } 50% { transform: translate(24px, 20px) rotate(25deg); } }
+
+    .anim-paused * { animation-play-state: paused !important; }
+    .anim-slow .kinematic { animation-duration: 4.8s !important; }
+
+    @media (max-width: 640px) {
+      .timer-console { grid-template-columns: 1fr; }
+      .timer-right { flex-direction: row; justify-content: space-between; align-items: center; }
+      .rounds-box { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="appRoot">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-tag">BELYAEV_PROJECT // ANDROID PWA</span>
+        <div class="brand-title">PLATE MMA 20 — Круги с диском</div>
+        <div class="brand-sub">Пн–Пт • 4 круга × 5 станций • 20 минут • Офлайн-режим</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-install" id="installPwaBtn" onclick="triggerInstall()">📲 Установить PWA</button>
+        <button class="btn" id="speedToggleBtn" onclick="toggleAnimSpeed()">⏱ Темп: 1.0x</button>
+        <button class="btn" id="pauseAnimBtn" onclick="toggleAnimPause()">⏸ Пауза</button>
+        <button class="btn btn-green" onclick="testGong()">🔔 Гонг</button>
+      </div>
+    </header>
+
+    <div class="install-banner" id="installBanner">
+      <div class="install-banner-text">
+        <strong>Установите приложение на главный экран Android:</strong> работает без интернета, с полноэкранным таймером и звуковым гонгом.
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-primary btn-sm" onclick="triggerInstall()">Установить сейчас</button>
+        <button class="btn btn-sm" onclick="dismissInstallBanner()">Позже</button>
+      </div>
+    </div>
+
+    <nav class="nav-bar" id="dayTabs">
+      <button class="nav-tab active" data-tab="mon" onclick="selectTab('mon')">Пн • Кор + Дельты</button>
+      <button class="nav-tab" data-tab="tue" onclick="selectTab('tue')">Вт • Ротация + Зад. дельта</button>
+      <button class="nav-tab" data-tab="wed" onclick="selectTab('wed')">Ср • Взрыв + Протяжка</button>
+      <button class="nav-tab" data-tab="thu" onclick="selectTab('thu')">Чт • Плечи + Спина</button>
+      <button class="nav-tab" data-tab="fri" onclick="selectTab('fri')">Пт • Бойцовский микс</button>
+      <button class="nav-tab" data-tab="wknd" onclick="selectTab('wknd')">Сб–Вс • Силовые / Отдых</button>
+      <button class="nav-tab rating-tab" data-tab="top" onclick="selectTab('top')">★ ТОП-14 Бойцов</button>
+    </nav>
+
+    <section class="timer-console" id="timerConsole">
+      <div>
+        <div class="timer-status-row">
+          <span class="phase-badge" id="phaseBadge">ГОТОВ К СТАРТУ</span>
+          <span style="font-size:12px; color:var(--text-secondary); font-weight:700;" id="roundIndicator">Круг 1 из 4 • Станция 1/5</span>
+        </div>
+        <div class="timer-exercise-name" id="currentExerciseTitle">Нажмите «Старт круга» для запуска 20-мин протокола</div>
+        <div class="timer-meta" id="timerMeta">Режим: Разминка 60с → 4 круга (35с работа / 12с переход / 40с отдых)</div>
+      </div>
+
+      <div class="timer-right">
+        <div class="timer-digits" id="timerDisplay">20:00</div>
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="startTimerBtn" onclick="toggleTimer()">▶ Старт круга</button>
+          <button class="btn" onclick="skipPhase()">⏭ Далее</button>
+          <button class="btn" onclick="resetTimer()">↺ Сброс</button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <main id="mainContent"></main>
+  </div>
+
+  <div class="modal-backdrop" id="swapModal" onclick="closeSwapModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <strong style="font-size:14.5px;">Заменить станцию в круге</strong>
+        <button class="btn btn-sm" onclick="closeSwapModal()">✕ Закрыть</button>
+      </div>
+      <div class="modal-list" id="swapModalList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="installHelpModal" onclick="closeInstallHelp(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <strong style="font-size:14.5px; color:var(--accent-yellow);">Установка PWA на Android</strong>
+        <button class="btn btn-sm" onclick="closeInstallHelp()">✕ Закрыть</button>
+      </div>
+      <div class="modal-list" style="font-size:13px; color:#d2d8e0; gap:10px;">
+        <p>Чтобы установить <strong>PLATE MMA 20</strong> как полноценное Android-приложение:</p>
+        <div style="background:var(--bg-card); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">
+          <strong>В браузере Google Chrome на Android:</strong><br/>
+          1. Откройте страницу в <strong>Google Chrome</strong>.<br/>
+          2. Нажмите <strong>три точки (⋮)</strong> в правом верхнем углу.<br/>
+          3. Выберите <strong>«Добавить на главный экран»</strong> или <strong>«Установить приложение»</strong>.<br/>
+          4. Подтвердите установку — иконка появится на рабочем столе телефона.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Встроенный генератор иконки и манифеста (работает даже при запуске из одного файла)
+    (function setupInlinePWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#141619"/><circle cx="256" cy="256" r="196" fill="#24282f" stroke="#facc15" stroke-width="22"/><circle cx="256" cy="256" r="138" fill="none" stroke="#323842" stroke-width="10" stroke-dasharray="18 14"/><circle cx="256" cy="256" r="46" fill="#141619" stroke="#facc15" stroke-width="16"/><text x="256" y="108" text-anchor="middle" fill="#facc15" font-family="Arial, sans-serif" font-weight="900" font-size="38">20 KG</text><text x="256" y="432" text-anchor="middle" fill="#f4f6f8" font-family="Arial, sans-serif" font-weight="900" font-size="34">MMA 20</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+      const manifestObj = {
+        name: "PLATE MMA 20 — Круговые тренировки с диском",
+        short_name: "PLATE MMA 20",
+        start_url: window.location.href,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#141619",
+        theme_color: "#141619",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      if (window.location.protocol === 'file:') {
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        document.getElementById('pwaManifestLink').href = URL.createObjectURL(blob);
+      }
+    })();
+
+    let deferredPrompt = null;
+
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('visible');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.remove('visible');
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.textContent = '✓ Установлено';
+    });
+
+    async function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredPrompt = null;
+          document.getElementById('installBanner').classList.remove('visible');
+        }
+      } else {
+        document.getElementById('installHelpModal').classList.add('open');
+      }
+    }
+
+    function dismissInstallBanner() { document.getElementById('installBanner').classList.remove('visible'); }
+    function closeInstallHelp(e) { if (!e || e.target.id === 'installHelpModal') document.getElementById('installHelpModal').classList.remove('open'); }
+
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (err) {}
+    }
+    function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+
+    const EXERCISES = [
+      {
+        id: 'swing',
+        name: 'Махи диском двумя руками (Plate Swing)',
+        rating: 4.98,
+        reviews: 412,
+        discipline: 'ММА / Борьба',
+        disciplineKey: 'mma',
+        muscles: 'Спина, кор, дельты, ягодицы',
+        discWeight: '10–15 кг',
+        reps: '18–22 повт. / 35с',
+        focus: 'Жиросжигание + взрыв',
+        dailyMandatory: false,
+        desc: 'Возьмите диск хватом за края на 3 и 9 часов. Отведите таз назад с прямой спиной и мощным импульсом таза вытолкните диск до уровня глаз.',
+        fighterNote: 'Выбор борцов вольного стиля и ММА: развивает взрывное разгибание спины и мощный щипковый хват за счёт удержания гладкого блина.',
+        svg: `<svg viewBox="0 0 240 160"><line x1="20" y1="145" x2="220" y2="145" stroke="#323842" stroke-width="2"/><circle cx="105" cy="42" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M105 52 L98 92 L85 142 M98 92 L114 142" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M104 58 L98 88" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/><g class="kinematic" style="transform-origin: 104px 58px; animation: swingUp 2.2s ease-in-out infinite;"><line x1="104" y1="58" x2="156" y2="58" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round"/><circle cx="164" cy="58" r="16" fill="#facc15" fill-opacity="0.25" stroke="#facc15" stroke-width="3"/><circle cx="164" cy="58" r="4" fill="#141619" stroke="#facc15" stroke-width="2"/></g><path d="M142 108 A 58 58 0 0 0 158 34" fill="none" stroke="#facc15" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`
+      },
+      {
+        id: 'russian_twist',
+        name: 'Русские скручивания с диском (Russian Twist)',
+        rating: 4.95,
+        reviews: 389,
+        discipline: 'Бокс / ММА',
+        disciplineKey: 'box',
+        muscles: 'Косые пресса, прямая мышца живота',
+        discWeight: '5–10 кг',
+        reps: '24–30 повт. / 35с',
+        focus: 'Ротация корпуса + пресс',
+        dailyMandatory: false,
+        desc: 'Сядьте на пол, отклоните корпус на 45°, пятки оторвите от пола. Переносите диск из стороны в сторону, касаясь пола рядом с тазом.',
+        fighterNote: 'Базовое упражнение боксёров для вложения массы тела в боковые удары и жёсткости пресса при пропущенных ударах по корпусу.',
+        svg: `<svg viewBox="0 0 240 160"><line x1="20" y1="145" x2="220" y2="145" stroke="#323842" stroke-width="2"/><circle cx="96" cy="54" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M98 64 L112 106 L146 92 L172 118" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="107" cy="90" rx="8" ry="12" fill="none" stroke="#fb923c" stroke-width="3"/><g class="kinematic" style="animation: twistDisc 2s ease-in-out infinite;"><circle cx="120" cy="88" r="15" fill="#facc15" fill-opacity="0.28" stroke="#facc15" stroke-width="3"/><circle cx="120" cy="88" r="4" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'halo',
+        name: 'Нимб вокруг головы (Plate Halo)',
+        rating: 4.93,
+        reviews: 354,
+        discipline: 'ММА / Борьба',
+        disciplineKey: 'mma',
+        muscles: 'Дельты (все пучки), трапеция, кор',
+        discWeight: '5–10 кг',
+        reps: '14–16 кругов / 35с',
+        focus: 'Броня плеч + антиротация',
+        dailyMandatory: false,
+        desc: 'Держите диск перед лицом и медленно обводите его вокруг головы вплотную к затылку, не раскачивая таз и ребра. Меняйте направление.',
+        fighterNote: 'Любимое упражнение тренеров UFC для профилактики травм вращательной манжеты и выносливости плеч в поздних раундах.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="120" cy="48" r="11" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M96 68 L144 68 L136 125 L104 125 Z" fill="none" stroke="#f4f6f8" stroke-width="2.5"/><circle cx="94" cy="70" r="6" fill="#fb923c"/><circle cx="146" cy="70" r="6" fill="#fb923c"/><ellipse cx="120" cy="48" rx="34" ry="12" fill="none" stroke="#facc15" stroke-width="1.3" stroke-dasharray="3 3"/><g class="kinematic" style="animation: haloOrbit 2.4s linear infinite;"><circle cx="120" cy="52" r="14" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="2.8"/><circle cx="120" cy="52" r="3.5" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'orbit_side_raise',
+        name: 'Круговые скручивания с отведением рук в сторону',
+        rating: 4.88,
+        reviews: 296,
+        discipline: 'Бокс / ММА',
+        disciplineKey: 'box',
+        muscles: 'Косые пресса, средние/передние дельты',
+        discWeight: '2.5–5 кг',
+        reps: '12–14 кругов / 35с',
+        focus: 'Ротация + вынос плеча',
+        dailyMandatory: false,
+        desc: 'Таз жёстко зафиксирован. Опишите диском широкую дугу с выведением рук в сторону до уровня плеч, скручивая грудной отдел и напрягая кор.',
+        fighterNote: 'Имитирует уклон с одновременным взводом плеча под боковой удар (хук) и сбивом захвата в клинче.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="120" cy="40" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M100 58 L140 58 L132 122 L108 122 Z" fill="none" stroke="#f4f6f8" stroke-width="2.5"/><path d="M106 86 L114 114 M134 86 L126 114" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/><circle cx="98" cy="60" r="5.5" fill="#fb923c"/><circle cx="142" cy="60" r="5.5" fill="#fb923c"/><ellipse cx="120" cy="68" rx="44" ry="22" fill="none" stroke="#facc15" stroke-width="1.3" stroke-dasharray="4 4"/><g class="kinematic" style="animation: orbitSideRaise 2.6s ease-in-out infinite;"><circle cx="120" cy="68" r="14" fill="#facc15" fill-opacity="0.32" stroke="#facc15" stroke-width="2.8"/><circle cx="120" cy="68" r="3.5" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'steering_wheel',
+        name: '«Руль» на вытянутых руках (Plate Steering Wheel)',
+        rating: 4.91,
+        reviews: 330,
+        discipline: 'Бокс',
+        disciplineKey: 'box',
+        muscles: 'Передние дельты, бицепс, предплечья, кор',
+        discWeight: '5–10 кг',
+        reps: '20–26 поворотов / 35с',
+        focus: 'Статика рук + защита подбородка',
+        dailyMandatory: false,
+        desc: 'Вытяните диск на прямых руках строго перед грудью и быстро вращайте его влево-вправо на 90°, не опуская локти.',
+        fighterNote: 'Классика боксёрских залов: приучает руки не опускаться в конце раунда, когда плечи «горят» от молочной кислоты.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="95" cy="45" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M95 55 L95 110 L86 145 M95 110 L105 145" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><line x1="95" y1="64" x2="148" y2="64" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/><g class="kinematic" style="transform-origin: 158px 64px; animation: steerTurn 1.6s ease-in-out infinite;"><circle cx="158" cy="64" r="20" fill="#facc15" fill-opacity="0.24" stroke="#facc15" stroke-width="3"/><line x1="138" y1="64" x2="178" y2="64" stroke="#facc15" stroke-width="2.5"/><circle cx="158" cy="64" r="4" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'plate_row',
+        name: 'Тяга диска в наклоне к поясу (Bent-Over Row)',
+        rating: 4.90,
+        reviews: 318,
+        discipline: 'Борьба / Грэпплинг',
+        disciplineKey: 'wrestling',
+        muscles: 'Широчайшие, ромбовидные, бицепс',
+        discWeight: '10–15 кг',
+        reps: '16–20 повт. / 35с',
+        focus: 'Сила спины + тяга в клинче',
+        dailyMandatory: false,
+        desc: 'Наклоните корпус на 45° с прогибом в пояснице. Мощно тяните диск к нижней части живота, сводя лопатки в верхней точке.',
+        fighterNote: 'Главное движение грэпплеров для срыва дистанции и плотного прижатия соперника к себе.',
+        svg: `<svg viewBox="0 0 240 160"><line x1="20" y1="145" x2="220" y2="145" stroke="#323842" stroke-width="2"/><circle cx="144" cy="54" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M136 62 L96 92 L88 142 M96 92 L110 142" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M132 65 L100 89" stroke="#fb923c" stroke-width="5.5" stroke-linecap="round"/><g class="kinematic" style="animation: rowPull 1.9s ease-in-out infinite;"><circle cx="122" cy="96" r="16" fill="#facc15" fill-opacity="0.28" stroke="#facc15" stroke-width="3"/><circle cx="122" cy="96" r="4" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'bus_driver_press',
+        name: 'Взрывной жим диска от груди (Explosive Press)',
+        rating: 4.89,
+        reviews: 305,
+        discipline: 'Бокс / ММА',
+        disciplineKey: 'box',
+        muscles: 'Грудные, трицепс, передние дельты, кор',
+        discWeight: '5–10 кг',
+        reps: '18–24 повт. / 35с',
+        focus: 'Скорость прямого удара (джеб/кросс)',
+        dailyMandatory: false,
+        desc: 'Встаньте в боевую стойку. Резко выталкивайте диск от груди вперёд на выдохе и быстро возвращайте обратно.',
+        fighterNote: 'Развивает взрывную скорость разгибания трицепса и передней дельты для жёсткого прямого удара.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="95" cy="44" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M95 54 L95 108 L80 144 M95 108 L112 144" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><g class="kinematic" style="animation: pressOut 1.4s ease-in-out infinite;"><line x1="95" y1="68" x2="146" y2="68" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/><circle cx="154" cy="68" r="15" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="3"/><circle cx="154" cy="68" r="3.5" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'plate_shrugs',
+        name: 'Шраги с диском на трапецию (ЕЖЕДНЕВНО)',
+        rating: 4.86,
+        reviews: 284,
+        discipline: 'Борьба / Бокс',
+        disciplineKey: 'wrestling',
+        muscles: 'Верхняя и средняя трапеция, шея',
+        discWeight: '10–20 кг',
+        reps: '18–22 повт. / 35с',
+        focus: 'Мощная трапеция + защита шеи',
+        dailyMandatory: true,
+        desc: 'Удерживайте тяжёлый диск перед бёдрами на прямых руках. Мощно тяните плечи строго вверх к ушам с паузой 1 сек в пике.',
+        fighterNote: 'Ежедневная база борцов и боксёров: утолщает трапецию, укрепляет шейный отдел и стабилизирует плечевой пояс.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="120" cy="40" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M104 114 L136 114 L132 146 M108 114 L104 146" stroke="#f4f6f8" stroke-width="2.8" fill="none"/><g class="kinematic" style="animation: shrugTrap 1.8s ease-in-out infinite;"><path d="M94 62 L112 52 L128 52 L146 62" stroke="#fb923c" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M96 62 L144 62 L136 112 L104 112 Z" fill="none" stroke="#f4f6f8" stroke-width="2.5"/><line x1="102" y1="64" x2="108" y2="104" stroke="#f4f6f8" stroke-width="2.5"/><line x1="138" y1="64" x2="132" y2="104" stroke="#f4f6f8" stroke-width="2.5"/><circle cx="120" cy="108" r="17" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="3"/><circle cx="120" cy="108" r="4" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'upright_row',
+        name: 'Тяга диска к подбородку / протяжка (Дельты)',
+        rating: 4.85,
+        reviews: 271,
+        discipline: 'ММА / Бокс',
+        disciplineKey: 'mma',
+        muscles: 'Средние дельты, передние дельты, трапеция',
+        discWeight: '10–15 кг',
+        reps: '15–18 повт. / 35с',
+        focus: 'Ширина плеч + средний пучок дельт',
+        dailyMandatory: false,
+        desc: 'Тяните диск вдоль корпуса до уровня ключиц, ведя локти строго вверх и в стороны выше кистей.',
+        fighterNote: 'Прицельно нагружает средний пучок дельтовидных мышц, формируя визуальную ширину и выносливость плечевого пояса.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="120" cy="38" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M100 58 L140 58 L134 126 L106 126 Z" fill="none" stroke="#f4f6f8" stroke-width="2.5"/><circle cx="96" cy="60" r="6.5" fill="#fb923c"/><circle cx="144" cy="60" r="6.5" fill="#fb923c"/><g class="kinematic" style="animation: uprightRow 2s ease-in-out infinite;"><circle cx="120" cy="78" r="16" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="3"/><circle cx="120" cy="78" r="4" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'woodchopper',
+        name: 'Дровосек с диском по диагонали (Woodchopper)',
+        rating: 4.84,
+        reviews: 263,
+        discipline: 'ММА / Борьба',
+        disciplineKey: 'mma',
+        muscles: 'Косые пресса, зубчатые, спина, плечи',
+        discWeight: '5–10 кг',
+        reps: '14 на сторону / 35с',
+        focus: 'Диагональная цепь + скручивание',
+        dailyMandatory: false,
+        desc: 'Поднимите диск над правым плечом и по диагонали с ускорением опустите к левому колену с подворотом стопы.',
+        fighterNote: 'Сшивает верх и низ тела в единую кинетическую цепь — основа силы бросков и апперкотов.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="120" cy="42" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M120 52 L120 104 L102 144 M120 104 L138 144" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><line x1="92" y1="54" x2="148" y2="106" stroke="#facc15" stroke-width="1.3" stroke-dasharray="4 4"/><g class="kinematic" style="animation: woodChop 2s ease-in-out infinite;"><circle cx="120" cy="80" r="15" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="3"/><circle cx="120" cy="80" r="3.5" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'rear_delt_fly',
+        name: 'Разводка / тяга на заднюю дельту в наклоне',
+        rating: 4.81,
+        reviews: 242,
+        discipline: 'Бокс / ММА',
+        disciplineKey: 'box',
+        muscles: 'Задние дельты, ромбовидные, верх спины',
+        discWeight: '5–10 кг',
+        reps: '16–20 повт. / 35с',
+        focus: 'Задний пучок дельт + осанка',
+        dailyMandatory: false,
+        desc: 'Наклонитесь почти параллельно полу. Разводя локти широко в стороны, тяните диск к груди, прожимая заднюю поверхность плеч.',
+        fighterNote: 'Компенсирует сутулость от боксёрской стойки и балансирует нагрузку на плечевой сустав.',
+        svg: `<svg viewBox="0 0 240 160"><line x1="20" y1="145" x2="220" y2="145" stroke="#323842" stroke-width="2"/><circle cx="152" cy="64" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M142 68 L94 82 L88 142 M94 82 L106 142" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="136" cy="68" r="6.5" fill="#fb923c"/><g class="kinematic" style="transform-origin: 132px 92px; animation: rearDeltFly 2s ease-in-out infinite;"><circle cx="132" cy="92" r="15" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="3"/><circle cx="132" cy="92" r="3.5" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      },
+      {
+        id: 'situp_press',
+        name: 'Подъём корпуса с жимом диска вверх (Sit-Up Press)',
+        rating: 4.79,
+        reviews: 228,
+        discipline: 'ММА / Борьба',
+        disciplineKey: 'mma',
+        muscles: 'Прямая мышца живота, передние дельты',
+        discWeight: '5–10 кг',
+        reps: '14–16 повт. / 35с',
+        focus: 'Взрывной пресс + выход из партера',
+        dailyMandatory: false,
+        desc: 'Лёжа на спине с согнутыми коленями, прижмите диск к груди. На выдохе поднимите корпус и выжмите диск строго над головой.',
+        fighterNote: 'Развивает динамическую силу пресса для быстрого подъёма из партера в стойку.',
+        svg: `<svg viewBox="0 0 240 160"><line x1="20" y1="142" x2="220" y2="142" stroke="#323842" stroke-width="2"/><path d="M126 136 L154 104 L182 136" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><g class="kinematic" style="transform-origin: 126px 136px; animation: situpReach 2.3s ease-in-out infinite;"><line x1="126" y1="136" x2="84" y2="118" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/><circle cx="74" cy="114" r="9" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><line x1="92" y1="120" x2="92" y2="82" stroke="#f4f6f8" stroke-width="2.8"/><circle cx="92" cy="74" r="14" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="3"/></g></svg>`
+      },
+      {
+        id: 'bicep_curl',
+        name: 'Сгибание рук на бицепс щипковым хватом',
+        rating: 4.76,
+        reviews: 215,
+        discipline: 'Борьба',
+        disciplineKey: 'wrestling',
+        muscles: 'Бицепс, брахиалис, предплечья',
+        discWeight: '10–15 кг',
+        reps: '15–18 повт. / 35с',
+        focus: 'Сила рук + мёртвый хват',
+        dailyMandatory: false,
+        desc: 'Удерживая диск за края пальцами (щипковый хват), сгибайте руки в локтях без раскачки корпуса.',
+        fighterNote: 'В отличие от гантели, диск заставляет предплечья работать на пределе — незаменимо для контроля кисти соперника.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="105" cy="40" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M105 50 L105 110 L96 146 M105 110 L115 146" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round" fill="none"/><line x1="105" y1="62" x2="105" y2="92" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/><g class="kinematic" style="transform-origin: 105px 92px; animation: curlFlex 1.9s ease-in-out infinite;"><line x1="105" y1="92" x2="144" y2="92" stroke="#f4f6f8" stroke-width="3" stroke-linecap="round"/><circle cx="152" cy="92" r="15" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="3"/></g></svg>`
+      },
+      {
+        id: 'tricep_ext',
+        name: 'Французский жим диска из-за головы стоя',
+        rating: 4.74,
+        reviews: 198,
+        discipline: 'Бокс',
+        disciplineKey: 'box',
+        muscles: 'Трицепс (все три головки), стабилизаторы кора',
+        discWeight: '5–10 кг',
+        reps: '16–20 повт. / 35с',
+        focus: 'Жёсткость финальной фазы удара',
+        dailyMandatory: false,
+        desc: 'Поднимите диск над головой, прижмите локти ближе к вискам. Опускайте диск за голову и мощно выпрямляйте руки вверх.',
+        fighterNote: 'Укрепляет длинную головку трицепса, отвечающую за жёсткую фиксацию локтя в момент контакта кулака с целью.',
+        svg: `<svg viewBox="0 0 240 160"><circle cx="120" cy="48" r="10" fill="none" stroke="#9aa3b0" stroke-width="2.5"/><path d="M104 64 L136 64 L132 136 L108 136 Z" fill="none" stroke="#f4f6f8" stroke-width="2.5"/><line x1="104" y1="64" x2="108" y2="34" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/><line x1="136" y1="64" x2="132" y2="34" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/><g class="kinematic" style="animation: tricepDip 1.9s ease-in-out infinite;"><circle cx="120" cy="24" r="14" fill="#facc15" fill-opacity="0.3" stroke="#facc15" stroke-width="3"/><circle cx="120" cy="24" r="3.5" fill="#141619" stroke="#facc15" stroke-width="2"/></g></svg>`
+      }
+    ];
+
+    const DEFAULT_SCHEDULE = {
+      mon: { title: 'Понедельник — Кор + Протяжка на дельты + Шраги', subtitle: '4 круга • 5 станций • Высокий метаболический темп для старта недели', stations: ['swing', 'plate_shrugs', 'upright_row', 'russian_twist', 'bus_driver_press'] },
+      tue: { title: 'Вторник — Круговые скручивания + Задняя дельта + Шраги', subtitle: '4 круга • 5 станций • Ротационная мощь корпуса и баланс плечевого пояса', stations: ['orbit_side_raise', 'plate_shrugs', 'rear_delt_fly', 'plate_row', 'tricep_ext'] },
+      wed: { title: 'Среда — Бойцовский взрыв + Средние дельты + Шраги', subtitle: '4 круга • 5 станций • Максимальное жиросжигание и выносливость рук', stations: ['halo', 'plate_shrugs', 'upright_row', 'woodchopper', 'steering_wheel'] },
+      thu: { title: 'Четверг — Плечевой пояс + Кор + Шраги', subtitle: '4 круга • 5 станций • Проработка дельт под всеми углами и укрепление спины', stations: ['orbit_side_raise', 'plate_shrugs', 'rear_delt_fly', 'situp_press', 'bicep_curl'] },
+      fri: { title: 'Пятница — Финальный бойцовский круг недели', subtitle: '4 круга • 5 станций • Комплексный драйв перед выходными силовыми', stations: ['swing', 'plate_shrugs', 'orbit_side_raise', 'plate_row', 'russian_twist'] }
+    };
+
+    let currentTab = 'mon';
+    let userSchedule = JSON.parse(localStorage.getItem('belyaev_mma_schedule_v2')) || JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+    let completedRounds = JSON.parse(localStorage.getItem('belyaev_mma_rounds_v2')) || { mon: [false,false,false,false], tue: [false,false,false,false], wed: [false,false,false,false], thu: [false,false,false,false], fri: [false,false,false,false] };
+    let animSlow = false;
+    let animPaused = false;
+    let ratingFilter = 'all';
+    let swapContext = null;
+
+    let audioCtx = null;
+    function playGong(type = 'start') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const freqs = type === 'start' ? [440, 660, 880] : type === 'rest' ? [520, 390] : [880, 1100];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.46);
+        });
+      } catch (e) {}
+    }
+    function testGong() { playGong('start'); }
+
+    const WORK_SEC = 35, TRANS_SEC = 12, ROUND_REST_SEC = 40, WARMUP_SEC = 60;
+    let timerState = { running: false, phase: 'idle', round: 1, stationIdx: 0, secLeft: 20 * 60, phaseTotal: 60, intervalId: null };
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function getActiveDayKey() { return ['mon', 'tue', 'wed', 'thu', 'fri'].includes(currentTab) ? currentTab : 'mon'; }
+
+    function updateTimerUI() {
+      const badge = document.getElementById('phaseBadge');
+      const roundInd = document.getElementById('roundIndicator');
+      const titleEl = document.getElementById('currentExerciseTitle');
+      const digitsEl = document.getElementById('timerDisplay');
+      const startBtn = document.getElementById('startTimerBtn');
+      const fillEl = document.getElementById('progressFill');
+
+      const dayKey = getActiveDayKey();
+      const stationIds = userSchedule[dayKey].stations;
+      const curEx = EXERCISES.find(e => e.id === stationIds[timerState.stationIdx]) || EXERCISES[0];
+
+      digitsEl.textContent = formatTime(timerState.secLeft);
+      startBtn.textContent = timerState.running ? '⏸ Пауза' : (timerState.phase === 'idle' ? '▶ Старт круга' : '▶ Продолжить');
+
+      badge.className = 'phase-badge';
+      if (timerState.phase === 'idle') {
+        badge.textContent = 'ГОТОВ К СТАРТУ';
+        roundInd.textContent = 'Круг 1 из 4 • Станция 1/5';
+        titleEl.textContent = `Первая станция: ${curEx.name}`;
+        fillEl.style.width = '0%';
+      } else if (timerState.phase === 'warmup') {
+        badge.textContent = 'СУСТАВНАЯ РАЗМИНКА';
+        roundInd.textContent = 'Подготовка плеч, спины и хвата';
+        titleEl.textContent = 'Вращения плечами, наклоны и разогрев кистей';
+      } else if (timerState.phase === 'work') {
+        badge.classList.add('work');
+        badge.textContent = 'РАБОТА • ВЗРЫВНОЙ ТЕМП';
+        roundInd.textContent = `Круг ${timerState.round} из 4 • Станция ${timerState.stationIdx + 1}/5`;
+        titleEl.textContent = `${curEx.name} (${curEx.discWeight})`;
+      } else if (timerState.phase === 'trans') {
+        badge.classList.add('rest');
+        badge.textContent = 'СМЕНА СТАНЦИИ';
+        roundInd.textContent = `Круг ${timerState.round} из 4 • Далее станция ${timerState.stationIdx + 2}/5`;
+        titleEl.textContent = `Приготовиться: ${curEx.name}`;
+      } else if (timerState.phase === 'round_rest') {
+        badge.classList.add('rest');
+        badge.textContent = 'ОТДЫХ МЕЖДУ КРУГАМИ';
+        roundInd.textContent = `Круг ${timerState.round} завершён • Восстановление дыхания`;
+        titleEl.textContent = `Следующий круг ${timerState.round + 1}: ${curEx.name}`;
+      } else if (timerState.phase === 'finished') {
+        badge.classList.add('rest');
+        badge.textContent = 'ТРЕНИРОВКА ЗАВЕРШЕНА';
+        roundInd.textContent = 'Все 4 круга выполнены!';
+        titleEl.textContent = 'Отличная работа! Метаболизм разогнан.';
+      }
+
+      if (timerState.phase !== 'idle' && timerState.phase !== 'finished') {
+        const pct = ((timerState.phaseTotal - timerState.secLeft) / timerState.phaseTotal) * 100;
+        fillEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      } else if (timerState.phase === 'finished') {
+        fillEl.style.width = '100%';
+      }
+
+      document.querySelectorAll('.ex-card').forEach((card, idx) => {
+        card.classList.toggle('active-station', timerState.phase === 'work' && idx === timerState.stationIdx);
+      });
+    }
+
+    function advancePhase() {
+      const dayKey = getActiveDayKey();
+      const totalStations = userSchedule[dayKey].stations.length;
+      if (timerState.phase === 'warmup') {
+        timerState.phase = 'work'; timerState.round = 1; timerState.stationIdx = 0; timerState.secLeft = WORK_SEC; timerState.phaseTotal = WORK_SEC; playGong('start');
+      } else if (timerState.phase === 'work') {
+        if (timerState.stationIdx < totalStations - 1) {
+          timerState.phase = 'trans'; timerState.stationIdx += 1; timerState.secLeft = TRANS_SEC; timerState.phaseTotal = TRANS_SEC; playGong('rest');
+        } else {
+          completedRounds[dayKey][timerState.round - 1] = true; saveState(); renderMain();
+          if (timerState.round < 4) {
+            timerState.phase = 'round_rest'; timerState.stationIdx = 0; timerState.secLeft = ROUND_REST_SEC; timerState.phaseTotal = ROUND_REST_SEC; playGong('rest');
+          } else {
+            timerState.phase = 'finished'; timerState.running = false; clearInterval(timerState.intervalId); releaseWakeLock(); playGong('start');
+          }
+        }
+      } else if (timerState.phase === 'trans') {
+        timerState.phase = 'work'; timerState.secLeft = WORK_SEC; timerState.phaseTotal = WORK_SEC; playGong('start');
+      } else if (timerState.phase === 'round_rest') {
+        timerState.round += 1; timerState.phase = 'work'; timerState.stationIdx = 0; timerState.secLeft = WORK_SEC; timerState.phaseTotal = WORK_SEC; playGong('start');
+      }
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerState.running) {
+        timerState.running = false; clearInterval(timerState.intervalId); releaseWakeLock(); updateTimerUI(); return;
+      }
+      if (timerState.phase === 'idle' || timerState.phase === 'finished') {
+        timerState.phase = 'warmup'; timerState.round = 1; timerState.stationIdx = 0; timerState.secLeft = WARMUP_SEC; timerState.phaseTotal = WARMUP_SEC; playGong('start');
+      }
+      timerState.running = true; requestWakeLock(); updateTimerUI();
+      timerState.intervalId = setInterval(() => {
+        if (timerState.secLeft > 1) { timerState.secLeft -= 1; if (timerState.secLeft <= 3) playGong('tick'); updateTimerUI(); }
+        else advancePhase();
+      }, 1000);
+    }
+
+    function skipPhase() {
+      if (timerState.phase === 'idle') { timerState.phase = 'warmup'; timerState.secLeft = WARMUP_SEC; timerState.phaseTotal = WARMUP_SEC; }
+      advancePhase();
+    }
+    function resetTimer() {
+      timerState.running = false; clearInterval(timerState.intervalId); releaseWakeLock();
+      timerState.phase = 'idle'; timerState.round = 1; timerState.stationIdx = 0; timerState.secLeft = 20 * 60; timerState.phaseTotal = 60; updateTimerUI();
+    }
+
+    function toggleAnimSpeed() {
+      animSlow = !animSlow; document.getElementById('appRoot').classList.toggle('anim-slow', animSlow);
+      document.getElementById('speedToggleBtn').textContent = animSlow ? '⏱ Темп: 0.5x' : '⏱ Темп: 1.0x';
+    }
+    function toggleAnimPause() {
+      animPaused = !animPaused; document.getElementById('appRoot').classList.toggle('anim-paused', animPaused);
+      document.getElementById('pauseAnimBtn').textContent = animPaused ? '▶ Старт анимации' : '⏸ Пауза';
+    }
+    function saveState() {
+      localStorage.setItem('belyaev_mma_schedule_v2', JSON.stringify(userSchedule));
+      localStorage.setItem('belyaev_mma_rounds_v2', JSON.stringify(completedRounds));
+    }
+    function toggleRound(dayKey, idx) { completedRounds[dayKey][idx] = !completedRounds[dayKey][idx]; saveState(); renderMain(); }
+    function resetDayToDefault(dayKey) { userSchedule[dayKey] = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE[dayKey])); saveState(); renderMain(); }
+    function selectTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      renderMain(); updateTimerUI();
+    }
+    function openSwapModal(dayKey, stationIdx) {
+      swapContext = { dayKey, stationIdx };
+      const currentExId = userSchedule[dayKey].stations[stationIdx];
+      document.getElementById('swapModalList').innerHTML = EXERCISES.map(ex => `
+        <div class="swap-option ${ex.id === currentExId ? 'current' : ''}" onclick="confirmSwap('${ex.id}')">
+          <div><div style="font-size:13px; font-weight:800;">${ex.name}</div><div style="font-size:11px; color:var(--text-secondary);">${ex.muscles} • Вес: ${ex.discWeight}</div></div>
+          <div style="font-size:11.5px; font-weight:800; color:var(--accent-orange);">★ ${ex.rating.toFixed(2)}</div>
+        </div>`).join('');
+      document.getElementById('swapModal').classList.add('open');
+    }
+    function confirmSwap(newExId) {
+      if (!swapContext) return;
+      userSchedule[swapContext.dayKey].stations[swapContext.stationIdx] = newExId;
+      saveState(); closeSwapModal(); renderMain(); updateTimerUI();
+    }
+    function closeSwapModal(e) { if (!e || e.target.id === 'swapModal') document.getElementById('swapModal').classList.remove('open'); }
+    function setRatingFilter(f) { ratingFilter = f; renderMain(); }
+
+    function renderExerciseCard(ex, stationIdx = null, dayKey = null) {
+      const stationLabel = stationIdx !== null ? `СТАНЦИЯ ${stationIdx + 1} ИЗ 5` : `РЕЙТИНГ БОЙЦОВ #${EXERCISES.findIndex(e => e.id === ex.id) + 1}`;
+      return `
+        <article class="ex-card">
+          <div class="ex-card-header">
+            <div><div class="station-num">${stationLabel}</div><h3 class="ex-title">${ex.name}</h3></div>
+            <div class="rating-pill">★ ${ex.rating.toFixed(2)}<span>${ex.reviews} отзывов</span></div>
+          </div>
+          <div class="anim-stage"><span class="anim-badge">КИНЕМАТИКА</span>${ex.svg}<span class="anim-disc-badge">Диск: ${ex.discWeight}</span></div>
+          <div class="ex-body">
+            <div class="tags-row">
+              ${ex.dailyMandatory ? '<span class="tag daily-lock">★ Ежедневно в круге</span>' : ''}
+              <span class="tag muscle">${ex.muscles}</span>
+              <span class="tag sport">${ex.discipline}</span>
+            </div>
+            <div class="metrics-row">
+              <div><div class="metric-val">${ex.reps}</div><div class="metric-lbl">Темп / Время</div></div>
+              <div><div class="metric-val">4 круга</div><div class="metric-lbl">Объём</div></div>
+              <div><div class="metric-val">${ex.discWeight}</div><div class="metric-lbl">Рабочий вес</div></div>
+            </div>
+            <p class="ex-desc">${ex.desc}</p>
+            <div class="fighter-note"><strong>Мнение бойцов:</strong> ${ex.fighterNote}</div>
+            ${dayKey ? `<div class="card-footer-actions"><span style="font-size:11px; color:var(--text-secondary);">Акцент: ${ex.focus}</span><button class="btn btn-sm" onclick="openSwapModal('${dayKey}', ${stationIdx})">⇄ Заменить</button></div>` : ''}
+          </div>
+        </article>`;
+    }
+
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      if (currentTab === 'wknd') {
+        main.innerHTML = `<div class="weekend-card"><h2>Суббота и Воскресенье — Дни силовых тренировок</h2><p>Домашние 20-минутные круги с диском поставлены на паузу, чтобы сохранить 100% энергии и восстановление ЦНС под ваши основные силовые тренировки.</p><p style="font-size:12.5px; color:#d2d8e0;">Рекомендация: 10 минут лёгкой суставной мобилизации плечевого пояса, контрастный душ и полноценный сон.</p></div>`;
+        return;
+      }
+      if (currentTab === 'top') {
+        const sorted = [...EXERCISES].sort((a, b) => b.rating - a.rating).filter(ex => ratingFilter === 'all' || ex.disciplineKey === ratingFilter);
+        main.innerHTML = `
+          <div class="day-banner">
+            <div class="day-info"><h2>ТОП-14 упражнений с диском по рейтингу бойцов</h2><p>Отсортировано по оценкам атлетов ММА, бокса и вольной борьбы</p></div>
+            <div class="filter-bar" style="margin-bottom:0;">
+              <button class="btn btn-sm ${ratingFilter === 'all' ? 'btn-primary' : ''}" onclick="setRatingFilter('all')">Все (14)</button>
+              <button class="btn btn-sm ${ratingFilter === 'mma' ? 'btn-primary' : ''}" onclick="setRatingFilter('mma')">ММА</button>
+              <button class="btn btn-sm ${ratingFilter === 'box' ? 'btn-primary' : ''}" onclick="setRatingFilter('box')">Бокс</button>
+              <button class="btn btn-sm ${ratingFilter === 'wrestling' ? 'btn-primary' : ''}" onclick="setRatingFilter('wrestling')">Борьба</button>
+            </div>
+          </div>
+          <div class="cards-grid">${sorted.map(ex => renderExerciseCard(ex)).join('')}</div>`;
+        return;
+      }
+      const dayData = userSchedule[currentTab];
+      const rounds = completedRounds[currentTab];
+      const stations = dayData.stations.map(id => EXERCISES.find(e => e.id === id) || EXERCISES[0]);
+      main.innerHTML = `
+        <div class="day-banner">
+          <div class="day-info"><h2>${dayData.title}</h2><p>${dayData.subtitle}</p></div>
+          <div class="rounds-box">
+            <span class="rounds-label">Отметка пройденных кругов:</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="rounds-pills">${rounds.map((done, i) => `<button class="round-pill ${done ? 'done' : ''}" onclick="toggleRound('${currentTab}', ${i})">${done ? '✓' : i + 1}</button>`).join('')}</div>
+              <button class="btn btn-sm" onclick="resetDayToDefault('${currentTab}')" title="Сбросить замены">↺</button>
+            </div>
+          </div>
+        </div>
+        <div class="cards-grid">${stations.map((ex, idx) => renderExerciseCard(ex, idx, currentTab)).join('')}</div>`;
+    }
+
+    renderMain();
+    updateTimerUI();
+  </script>
+</body>
+</html>
